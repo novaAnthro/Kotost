@@ -7,6 +7,7 @@ import shutil
 
 src = Path(sys.argv[1]).resolve()
 here = Path(__file__).resolve().parent
+monitor = here.parents[1] / 'Silicon/Qualcomm/SM8735Pkg/Drivers/Monitor'
 changes = {}
 
 def edit(name, anchor, replacement):
@@ -29,7 +30,7 @@ changes[make] = make.read_text() + '\nobj-y += vol3.o\n'
 edit('arch/arm64/kernel/setup.c', '\tefi_init();',
      '\tefi_init();\n\t{\n\t\textern void metroid_save_map(void);\n\t\tmetroid_save_map();\n\t}')
 for name in ('vol3.h','vol3.c','metroid-monitor.h','tsens-sample.h'):
-    shutil.copyfile(here/name,src/'arch/arm64/kernel'/name)
+    shutil.copyfile(monitor/name,src/'arch/arm64/kernel'/name)
 for path, data in changes.items():
     path.write_text(data)
 import subprocess

@@ -10,7 +10,7 @@ from tempfile import TemporaryDirectory
 import zlib
 import lzma
 
-HERE = Path(__file__).resolve().parent
+HERE = Path(__file__).resolve().parents[2]
 BASE = '5d268228b62433a403d27a53337f4b59879f5167d1f34bce1b6d3ab57dcb89b7'
 MAX_XNUP = 0xf3800000 - 0xf0000000
 PAGE = 4096
@@ -37,7 +37,7 @@ def firmware(base):
     volume = lzma.decompress(fd[start+48:end], format=lzma.FORMAT_ALONE)
     pos = 6528876
     old = volume[pos:pos+91078]
-    logo = (HERE/'BootLogo.bmp').read_bytes()
+    logo = (HERE/'Resources/Pictures/BootLogo.bmp').read_bytes()
     require(sha256(old).hexdigest() == 'daf81fcaaae58853f9fa0e8a5fdaec7f44b1ba1d7596ebb7f329ceaa84afd6b8', 'Silicium BMP')
     require(len(logo)==len(old) and logo[:34]==old[:34], 'Kotost BMP layout')
     require(volume[pos-11:pos-8]==b'\xaa\x02\x00', 'Logo FFS checksum mode')
@@ -70,7 +70,7 @@ def assemble(size):
     with TemporaryDirectory() as tmp:
         obj, out = Path(tmp)/'shim.o', Path(tmp)/'shim.bin'
         run(['aarch64-linux-gnu-as', '--defsym', f'XSIZE={size}', '-o', obj,
-             HERE/'bootshim.S'], check=True)
+             HERE/'BootShim/bootshim.S'], check=True)
         run(['aarch64-linux-gnu-objcopy', '-O', 'binary', '-j', '.text', obj, out], check=True)
         shim = out.read_bytes()
     require(len(shim) == 512 and shim[56:60] == b'ARMd', 'Shim header')

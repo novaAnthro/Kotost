@@ -1,6 +1,6 @@
 #!/bin/bash
 set -euo pipefail
-src=$(cd "$(dirname "$0")" && pwd)
+src=$(cd "$(dirname "$0")/../.." && pwd)
 logs=$(realpath -m "${1:-.}")
 mkdir -p "$logs"
 d=$(mktemp -d)
@@ -17,7 +17,7 @@ test "$(fdtget board.dtb / compatible)" = linux,dummy-virt
 {
     echo '/dts-v1/; /plugin/; &{/} {'
     echo 'tpins: touch-test-gpio { compatible = "metroid,test-gpio"; gpio-controller; #gpio-cells = <2>; };'
-    sed -n '/^\s*spi {$/,/^\t};$/p' "$src/metroid.dts"
+    sed -n '/^\s*spi {$/,/^\t};$/p' "$src/Resources/DTBs/metroid.dts"
     echo '};'
 } > test.dtso
 dtc -@ -I dts -O dtb test.dtso -o test.dtbo
@@ -29,7 +29,7 @@ if [[ ${EFI_ONLY:-0} == 1 ]]; then
     fdtput -r board.dtb /memory@40000000
     fdtput -r board.dtb /pl011@9000000
 fi
-bash "$src/efi.sh"
+bash "$src/Resources/Scripts/efi.sh"
 cp loader.efi esp/EFI/BOOT/BOOTAA64.EFI
 {
     for i in {1..160}; do

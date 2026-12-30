@@ -1,6 +1,6 @@
 # Проверка Usb7 на телефоне
 
-[Сборка](README.md) · [Как работает система](SYSTEM.md)
+[Сборка](README.ru.md) · [Как работает система](SYSTEM.md)
 
 Для A024 Metroid с уже разблокированным загрузчиком. На тестовом экземпляре ранее оставался загрузочным только слот B. Даже временная загрузка может повлиять на счётчик попыток загрузки. Подготовьте резервную копию и уточните способ принудительной перезагрузки своей модели.
 
@@ -29,7 +29,7 @@ bash prepare.sh "$HOME/kotost-build" "$HOME/Mu-onyx.img"
 
 ## Подготовка в Windows
 
-Скопируйте из одной папки `kit` образ, `SHA256SUMS` и `Read-MetroidUsb.ps1`. Откройте два окна PowerShell в этой папке. Понадобятся [Android Platform Tools](https://developer.android.com/tools/releases/platform-tools) в `PATH`.
+[Клиент Windows](../tools/Read-MetroidUsb.ps1) при сборке попадает в папку с образом. Скопируйте из одной папки `kit` образ, `SHA256SUMS` и `Read-MetroidUsb.ps1`. Откройте два окна PowerShell в этой папке. Понадобятся [Android Platform Tools](https://developer.android.com/tools/releases/platform-tools) в `PATH`.
 
 ```powershell
 $img = 'Metroid-Usb7-Linux-7.4.img'

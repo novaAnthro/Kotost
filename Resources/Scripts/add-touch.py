@@ -3,21 +3,23 @@
 from pathlib import Path
 import sys, shutil
 src = Path(sys.argv[1]).resolve()
-here = Path(__file__).resolve().parent
+root = Path(__file__).resolve().parents[2]
+touch_src = root / 'Platforms/Nothing/MetroidPkg/Drivers/Touch'
+usb_src = root / 'Silicon/Qualcomm/SM8735Pkg/Drivers/Usb'
 target = src/'drivers/input/touchscreen'
 for f in ['metroid-gpio.c','metroid-ft.c','ft-frame.h','metroid-sim.c','metroid-power.h']:
-    shutil.copyfile(here/f,target/f)
+    shutil.copyfile(touch_src/f,target/f)
 mk = target/'Makefile'
 if 'metroid-ft.o' not in mk.read_text():
     with mk.open('a') as f:
         f.write('\nobj-y += metroid-gpio.o metroid-ft.o metroid-sim.o\n')
 usb = src/'drivers/usb/dwc3'
-shutil.copyfile(here/'metroid-usb.c', usb/'metroid-usb.c')
+shutil.copyfile(usb_src/'metroid-usb.c', usb/'metroid-usb.c')
 mk = usb/'Makefile'
 if 'metroid-usb.o' not in mk.read_text():
     with mk.open('a') as f:
         f.write('\nobj-$(CONFIG_USB_DWC3_GADGET) += metroid-usb.o\n')
-shutil.copyfile(here/'metroid-usb-seq.h', usb/'metroid-usb-seq.h')
+shutil.copyfile(usb_src/'metroid-usb-seq.h', usb/'metroid-usb-seq.h')
 
 # Match the POR hold used by Nothing's msm_eusb2_phy_init on Metroid.
 path = src/'drivers/phy/phy-snps-eusb2.c'
@@ -38,7 +40,7 @@ elif hold not in data or notice not in data:
 
 # Instrument the existing dispatch sites only. No second reader of GEVNTCOUNT.
 for name in ['metroid-events.h', 'metroid-observe.h']:
-    shutil.copyfile(here/name, usb/name)
+    shutil.copyfile(usb_src/name, usb/name)
 
 def hook(path, changes):
     data = path.read_text()

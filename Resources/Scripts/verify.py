@@ -12,7 +12,7 @@ import time
 import zlib
 import lzma
 
-HERE = Path(__file__).resolve().parent
+HERE = Path(__file__).resolve().parents[2]
 FD, X = 0xa7100000, 0xf0000000
 digest = lambda b: hashlib.sha256(b).hexdigest()
 
@@ -45,14 +45,13 @@ def parse(img, mu, inputs):
     check(fd[:0xe010]==original[:0xe010] and fd[0xe011:0xe014]==original[0xe011:0xe014]
           and fd[0xe017]==original[0xe017] and fd[0xe01b:0xe030]==original[0xe01b:0xe030], 'FD')
     previous = unpack(original)
-    bmp = (HERE/'BootLogo.bmp').read_bytes()
+    bmp = (HERE/'Resources/Pictures/BootLogo.bmp').read_bytes()
     check(digest(bmp)=='fea21d716cba1dd938dd24e6149c7dbc8882df138d27efd202ab1260b60a7d73', 'Kotost BMP')
     check(unpack(fd)==previous[:6528876]+bmp+previous[6619954:], 'only Silicium BMP may change')
     check(32 < len(x) <= 56*1024**2 and len(x)%16 == 0, 'range')
     check(struct.unpack_from('<4sI16sII', x) == (b'XNUP', len(x)-8,
           b'loader.efi'+bytes(6), len(x)-32, 0), 'directory')
     app = x[32:]
-    bmp = (Path(__file__).resolve().parent/'BootLogo.bmp').read_bytes()
     check(bmp not in app, 'duplicate logo in EFI')
     print('PASS Kotost in Silicium only, decompressed FV otherwise identical')
     check(app == (inputs/'loader.efi').read_bytes(), 'EFI bytes')

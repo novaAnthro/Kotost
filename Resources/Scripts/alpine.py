@@ -2,7 +2,7 @@
 from pathlib import Path
 import hashlib, tarfile
 
-archive = Path(__file__).with_name('alpine-minirootfs-3.25.1-aarch64.tar.gz')
+archive = Path(__file__).resolve().parents[2] / 'alpine-minirootfs-3.25.1-aarch64.tar.gz'
 if hashlib.sha256(archive.read_bytes()).hexdigest() != 'ec3045bc27d4fdb0a6f4405f7f8a71058477832225c03f853f062e949d442964':
     raise ValueError('Alpine archive mismatch')
 out = Path.cwd() / 'alpine-files'

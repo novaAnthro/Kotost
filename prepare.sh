@@ -33,12 +33,18 @@ fetch "https://dl-cdn.alpinelinux.org/alpine/v3.25/releases/aarch64/$alpine" "$b
 run=$(mktemp -d "$base/run.XXXXXXXX")
 echo "Build directory: $run"
 mkdir "$run/kit"
-cp -- *.py *.sh *.c *.h *.S *.dts *.fragment *.ps1 *.bmp "$run/kit/"
+# Keep source paths intact in the build copy. Never copy firmware or local logs.
+cp --parents -- check.sh BootShim/*.S Common/Loader/*.[cS] Common/Init/*.[ch] \
+    Platforms/Nothing/MetroidPkg/Drivers/Touch/*.[ch] \
+    Silicon/Qualcomm/SM8735Pkg/Drivers/{Monitor,Usb}/*.[ch] \
+    Resources/Configs/*.fragment Resources/DTBs/*.dts Resources/Pictures/BootLogo.bmp \
+    Resources/Scripts/*.{py,sh} Resources/Tests/test-*.{c,py,sh} "$run/kit/"
+cp tools/Read-MetroidUsb.ps1 "$run/kit/"
 cp "$base/$alpine" "$run/kit/"
 tar -xf "$base/linux-7.4.tar.xz" -C "$run"
-python3 "$run/kit/install.py" "$run/linux-7.4"
+python3 "$run/kit/Resources/Scripts/install.py" "$run/linux-7.4"
 cd "$run/kit"
-bash rebuild.sh "$run" "$mu"
+bash Resources/Scripts/rebuild.sh "$run" "$mu"
 if [[ -z $mu ]]; then
     sha256sum Image board.dtb loader.efi > SHA256SUMS
     echo "QEMU screenshot: $run/phone/qemu.ppm"

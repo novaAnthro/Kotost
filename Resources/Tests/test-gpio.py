@@ -4,7 +4,7 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import subprocess
-s = Path(__file__).with_name("metroid-gpio.c").read_text()
+s = (Path(__file__).resolve().parents[2] / 'Platforms/Nothing/MetroidPkg/Drivers/Touch/metroid-gpio.c').read_text()
 body = s[s.index('enum { MISO'):s.index('static int pins_probe')]
 prefix = r"""
 #include <assert.h>

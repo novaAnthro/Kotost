@@ -5,7 +5,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import subprocess
 
-src = Path(__file__).resolve().parent
+src = Path(__file__).resolve().parents[2] / 'Silicon/Qualcomm/SM8735Pkg/Drivers/Monitor'
 code = (src / 'vol3.c').read_text()
 reset = code[code.index('#define GH_WDT'):code.index('static bool poll_key')]
 prefix = r"""
